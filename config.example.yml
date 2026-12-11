@@ -103,6 +103,10 @@ sync:
   # (default: "30s")
   # interval: "1m"
 
+  # Optional: how long a managed alias must be missing from Traefik before removal.
+  # (default: "5m", use "0s" for immediate removal)
+  # removal_delay: "10m"
+
   # Optional: string written into OPNsense alias descriptions for traceability
   # (default: "Managed by traefik-opnsense-sync")
   # description_tag: "DONT TOUCH ME - automatically synced"

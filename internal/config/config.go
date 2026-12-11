@@ -38,6 +38,7 @@ type regexCfg struct {
 
 type syncCfg struct {
 	Interval       time.Duration `mapstructure:"interval"`
+	RemovalDelay   time.Duration `mapstructure:"removal_delay"`
 	DescriptionTag string        `mapstructure:"description_tag"`
 	DryRun         bool          `mapstructure:"dry_run"`
 }
@@ -111,6 +112,7 @@ func setDefaults(v *viper.Viper) {
 	// sync
 	v.SetDefault("sync.dry_run", false)
 	v.SetDefault("sync.interval", "30s")
+	v.SetDefault("sync.removal_delay", "5m")
 	v.SetDefault("sync.description_tag", "Managed by traefik-opnsense-sync")
 }
 
@@ -187,6 +189,9 @@ func validate(config *Config) error {
 	}
 	if config.Sync.Interval <= 0 {
 		errs = append(errs, "sync.interval must be > 0")
+	}
+	if config.Sync.RemovalDelay < 0 {
+		errs = append(errs, "sync.removal_delay must be >= 0")
 	}
 	if err := validateIgnoreRouters(config.Traefik.IgnoreRouters); err != nil {
 		errs = append(errs, err.Error())

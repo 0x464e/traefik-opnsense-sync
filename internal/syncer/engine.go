@@ -4,6 +4,7 @@ import (
 	"log"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/0x464e/traefik-opnsense-sync/internal/config"
 	"github.com/0x464e/traefik-opnsense-sync/internal/exrex"
@@ -18,9 +19,16 @@ type Engine struct {
 	includeProviders   []string
 	ignoreProviders    []string
 	descTag            string
+	removalDelay       time.Duration
+	missingSince       map[string]time.Time
 }
 
 func newEngine(cfg *config.Config) *Engine {
+	removalDelay := cfg.Sync.RemovalDelay
+	if cfg.Sync.DryRun {
+		// a dry run only polls once, so preview all eventual deletions
+		removalDelay = 0
+	}
 	return &Engine{
 		regexGenerator:     exrex.NewExrexRunner(cfg),
 		includeEntryPoints: cfg.Traefik.IncludeEntryPoints,
@@ -28,6 +36,8 @@ func newEngine(cfg *config.Config) *Engine {
 		includeProviders:   cfg.Traefik.IncludeProviders,
 		ignoreProviders:    cfg.Traefik.IgnoreProviders,
 		descTag:            cfg.Sync.DescriptionTag,
+		removalDelay:       removalDelay,
+		missingSince:       make(map[string]time.Time),
 	}
 }
 
@@ -52,6 +62,14 @@ func (e *Engine) computePlan(routers []traefik.Router, aliases []model.HostAlias
 		current[c.Key()] = c
 	}
 
+	for key := range e.missingSince {
+		_, stillManaged := current[key]
+		_, wanted := desired[key]
+		if !stillManaged || wanted {
+			delete(e.missingSince, key)
+		}
+	}
+
 	var operations []model.Operation
 
 	// determine creates
@@ -65,13 +83,23 @@ func (e *Engine) computePlan(routers []traefik.Router, aliases []model.HostAlias
 	}
 
 	// determine deletes
+	now := time.Now()
 	for key, c := range current {
-		if _, exists := desired[key]; !exists {
-			operations = append(operations, model.Operation{
-				Kind:  model.OpDelete,
-				Alias: c,
-			})
+		if _, exists := desired[key]; exists {
+			continue
 		}
+		since, tracked := e.missingSince[key]
+		if !tracked {
+			since = now
+			e.missingSince[key] = since
+		}
+		if now.Sub(since) < e.removalDelay {
+			continue
+		}
+		operations = append(operations, model.Operation{
+			Kind:  model.OpDelete,
+			Alias: c,
+		})
 	}
 
 	sort.Slice(operations, func(i, j int) bool {
