@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/0x464e/traefik-opnsense-sync/compare/v0.3.2...v0.4.0) (2026-12-11)
+
+
+### Features
+
+* **sync:** add a configurable delay to DNS override deletion ([#9](https://github.com/0x464e/traefik-opnsense-sync/issues/9)) ([928bfce](https://github.com/0x464e/traefik-opnsense-sync/commit/928bfce0dd49acf038ec8b0f2b19ece92ae72ab2))
+
+
+### Continuous Integration
+
+* **release-please:** update changelog sections to include more common semantic commit entries ([2165bb4](https://github.com/0x464e/traefik-opnsense-sync/commit/2165bb4994f8051b550d6933ba98db25efbde2a2))
+
 ## [0.3.2](https://github.com/0x464e/traefik-opnsense-sync/compare/v0.3.1...v0.3.2) (2026-09-19)
 
 
