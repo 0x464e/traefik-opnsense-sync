@@ -92,7 +92,7 @@ Home or Pi-Hole).
 
 - Manages Unbound DNS override aliases via OPNsense API
 - Creates new DNS override aliases for domains found in Traefik routers
-- Removes existing DNS override aliases that no longer have a corresponding Traefik router
+- Removes managed DNS override aliases after their domains have been missing from Traefik for a configured delay
 - Supports API key + secret for secure OPNsense API access
 - Doesn't touch other manually/externally created DNS overrides
 
